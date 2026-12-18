@@ -3,3 +3,4 @@ flask-cors
 joblib
 pandas
 google-genai
+scikit-learn==1.9.1
