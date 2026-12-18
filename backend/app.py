@@ -1,4 +1,3 @@
-
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import joblib
@@ -68,12 +67,26 @@ AMBANG_NOTIFIKASI_ML = 200.0
 
 
 # =====================================================
-# 4. ENDPOINT PEMERIKSAAN KONEKSI API
+# 4. ENDPOINT ROOT & PEMERIKSAAN KONEKSI API
 # =====================================================
+
+@app.route('/', methods=['GET'])
+def index():
+    return jsonify({
+        'status': 'ok',
+        'service': 'HydroAgent Python API',
+        'model_loaded': model is not None,
+        'gemini_configured': client is not None,
+        'endpoints': {
+            'health': 'GET /health',
+            'predict': 'POST /predict',
+            'chat': 'POST /agent/chat'
+        }
+    })
+
 
 @app.route('/health', methods=['GET'])
 def health():
-
     return jsonify({
         'status': 'ok',
         'message': 'API Python berjalan',
@@ -86,7 +99,6 @@ def health():
 # =====================================================
 
 def analisis_cepat(data, prediksi_ml):
-
     """Analisis kondisi pengguna tanpa memanggil Gemini API."""
 
     langkah = data.get('langkah', 0)
@@ -118,7 +130,6 @@ def analisis_cepat(data, prediksi_ml):
     )
 
     if prediksi_ml >= AMBANG_NOTIFIKASI_ML:
-
         return (
             "PERLU_MINUM",
             f"🚨 Prediksi AI mencapai {prediksi_ml:.1f} ml "
@@ -126,7 +137,6 @@ def analisis_cepat(data, prediksi_ml):
         )
 
     elif prediksi_ml >= 150:
-
         return (
             "WASPADA",
             f"⚠️ Prediksi AI {prediksi_ml:.1f} ml "
@@ -134,7 +144,6 @@ def analisis_cepat(data, prediksi_ml):
         )
 
     else:
-
         return (
             "AMAN",
             f"✅ Kondisi aman (prediksi {prediksi_ml:.1f} ml) "
@@ -148,9 +157,7 @@ def analisis_cepat(data, prediksi_ml):
 
 @app.route('/predict', methods=['POST'])
 def predict():
-
     try:
-
         payload = request.get_json(silent=True)
 
         if not payload:
@@ -204,9 +211,7 @@ def predict():
         })
 
     except Exception as e:
-
         print(f"ERROR PREDIKSI: {e}")
-
         return jsonify({
             'error': str(e)
         }), 500
@@ -218,7 +223,6 @@ def predict():
 
 @app.route('/agent/chat', methods=['POST'])
 def agent_chat():
-
     payload = request.get_json(silent=True) or {}
 
     pertanyaan_user = payload.get('pesan', '').strip()
@@ -272,11 +276,8 @@ def agent_chat():
     ]
 
     if client is not None:
-
         for nama_model in daftar_model:
-
             try:
-
                 response = client.models.generate_content(
                     model=nama_model,
                     contents=pertanyaan_user,
@@ -292,14 +293,11 @@ def agent_chat():
                     })
 
             except Exception as e:
-
                 print(
                     f"Gemini model {nama_model} gagal: {e}"
                 )
 
     # MODE CADANGAN LOKAL
-    # Tetap dapat digunakan meskipun Gemini API tidak tersedia.
-
     prediksi = float(state.get('prediksi_ml', 0) or 0)
 
     _, saran_lokal = analisis_cepat(
@@ -324,10 +322,10 @@ def agent_chat():
 # =====================================================
 
 if __name__ == '__main__':
-
     print("\n======================================")
     print(" HYDROAGENT PYTHON API")
     print("======================================")
+    print("API Root   : http://127.0.0.1:5000/")
     print("API Health : http://127.0.0.1:5000/health")
     print("API Predict: http://127.0.0.1:5000/predict")
     print("API Chat   : http://127.0.0.1:5000/agent/chat")
