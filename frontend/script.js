@@ -1,3 +1,5 @@
+const API_BASE_URL = 'https://prediksi-hidrasi-ai-crmz.vercel.app';
+
 let langkah = 0;
 let waktuSejakMinum = 5;
 let durasiLuar = 0;
@@ -95,11 +97,12 @@ function getCurrentState() {
 
 async function kirimPrediksiKeAI() {
   try {
-    const res = await fetch('http://127.0.0.1:5000/predict', {
+    const res = await fetch(`${API_BASE_URL}/predict`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(getCurrentState())
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const hasil = await res.json();
     prediksiTerakhir = hasil.prediksi_ml;
 
@@ -146,11 +149,12 @@ async function kirimPesanChat(pesan) {
   chatBox.scrollTop = chatBox.scrollHeight;
 
   try {
-    const res = await fetch('http://127.0.0.1:5000/agent/chat', {
+    const res = await fetch(`${API_BASE_URL}/agent/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pesan: pesan, state: getCurrentState() })
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     chatBox.innerHTML += `<div class="msg agent"><strong>HydroAgent:</strong> ${data.balasan}</div>`;
     chatBox.scrollTop = chatBox.scrollHeight;
