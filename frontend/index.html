@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Hidrasi AI & Artificial Agent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>💧 Simulasi Pengingat Minum Berbasis AI & Artificial Agent</h1>
+        <p class="subtitle">Supervised Learning: <strong>Gradient Boosting Regressor</strong> + <strong>Autonomous Hydration Agent</strong></p>
+      </div>
+      <div id="api-status" class="badge badge-online">● API Python Terhubung</div>
+    </header>
+
+    <!-- Area Lintasan Karakter Berjalan -->
+    <section class="track-card" id="scene-bg">
+      <div class="env-info">
+        <span id="env-badge">🏢 Dalam Ruangan</span>
+        <span id="weather-badge">🌡️ 27°C | 💧 60%</span>
+      </div>
+      
+      <div class="walker-stage">
+        <div id="walker" class="walker walking">
+          <div class="head"></div>
+          <div class="body"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+        <div class="road" id="road"></div>
+      </div>
+
+      <div class="track-controls">
+        <button id="btn-toggle" class="btn btn-primary">⏸ Jeda Jalan</button>
+        <button onclick="tambahLangkahCepat(100)" class="btn btn-secondary">+100 Langkah</button>
+        <button onclick="tambahLangkahCepat(500)" class="btn btn-secondary">+500 Langkah</button>
+        <button onclick="catatMinum(250)" class="btn btn-success">🥤 Catat Minum (250 ml)</button>
+      </div>
+    </section>
+
+    <!-- Panel Parameter & Output Prediksi AI -->
+    <div class="grid-2">
+      <!-- Kontrol Input -->
+      <section class="card">
+        <h2>⚙️ Persepsi Sensor (Input Data)</h2>
+        
+        <div class="control-group">
+          <label>Mode Aktivitas Fisik:</label>
+          <select id="mode-aktivitas">
+            <option value="1.0" data-speed="0">🪑 Istirahat / Duduk (Skor 1.0)</option>
+            <option value="2.5" data-speed="2" selected>🚶 Jalan Santai Kampus (Skor 2.5)</option>
+            <option value="3.5" data-speed="4">🏃‍♂️ Pindah Gedung Cepat (Skor 3.5)</option>
+            <option value="4.8" data-speed="7">🔥 Olahraga / Lari (Skor 4.8)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Lokasi Aktivitas:</label>
+          <select id="lokasi">
+            <option value="indoor">🏢 Dalam Ruangan (AC / Teduh)</option>
+            <option value="outdoor">☀️ Luar Ruangan (Terpapar Matahari)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Suhu Lingkungan: <strong id="val-suhu">27</strong>°C</label>
+          <input type="range" id="input-suhu" min="22" max="38" value="27">
+        </div>
+
+        <div class="control-group">
+          <label>Kelembapan Udara: <strong id="val-kelembapan">60</strong>%</label>
+          <input type="range" id="input-kelembapan" min="40" max="90" value="60">
+        </div>
+      </section>
+
+      <!-- Output Prediksi AI -->
+      <section class="card">
+        <h2>📊 Prediksi Model Regresi</h2>
+        
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span>Langkah Sejak Minum</span>
+            <strong id="disp-langkah">0</strong>
+          </div>
+          <div class="metric-box">
+            <span>Waktu Sejak Minum</span>
+            <strong id="disp-waktu">5 mnt</strong>
+          </div>
+          <div class="metric-box">
+            <span>Total Minum Hari Ini</span>
+            <strong id="disp-total-minum">0 ml</strong>
+          </div>
+        </div>
+
+        <div class="prediction-box">
+          <span>Estimasi Kebutuhan Konsumsi Air:</span>
+          <div class="pred-value"><span id="disp-prediksi">0.0</span> ml</div>
+          <div class="progress-bar">
+            <div id="pred-bar" class="progress-fill"></div>
+          </div>
+          <small>Ambang Pemicu Pop-Up Agent: <strong>≥ 200 ml</strong></small>
+        </div>
+      </section>
+    </div>
+
+    <!-- Panel Artificial Agent -->
+    <section class="card agent-card">
+      <div class="agent-header">
+        <h2>🤖 HydroAgent — Asisten Hidrasi Otonom</h2>
+        <span id="agent-state-badge" class="badge badge-online">Status: Memantau</span>
+      </div>
+
+      <!-- Log Penalaran Otonom Agent -->
+      <div class="agent-thought">
+        <strong>🧠 Penalaran Agent Saat Ini:</strong>
+        <p id="agent-live-thought">Memulai pemantauan sensor langkah dan kondisi lingkungan...</p>
+      </div>
+
+      <!-- Kotak Percakapan dengan Agent -->
+      <div id="chat-box" class="chat-box">
+        <div class="msg agent">
+          <strong>HydroAgent:</strong> Halo! Saya agen AI yang memantau aktivitas langkah dan cuaca Anda secara langsung. Silakan tanya apa saja tentang kondisi hidrasi Anda saat ini.
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button onclick="tanyaCepat('Kenapa saya perlu minum sekarang?')" class="chip">❓ Kenapa harus minum?</button>
+        <button onclick="tanyaCepat('Berapa banyak air yang disarankan?')" class="chip">🥤 Berapa ml saran minum?</button>
+        <button onclick="tanyaCepat('Bagaimana cara kerja AI ini?')" class="chip">⚙️ Cara kerja AI & Agent</button>
+      </div>
+
+      <form id="chat-form" class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Tanya HydroAgent (misal: Bagaimana kondisi hidrasi saya?)" required>
+        <button type="submit" class="btn btn-primary">Kirim</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Pop-Up Notifikasi Pengingat Minum -->
+  <div id="popup-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-icon">🤖💧</div>
+      <h3>Pesan dari HydroAgent: Waktunya Minum!</h3>
+      <p id="popup-reason">Agen AI mendeteksi kebutuhan hidrasi meningkat.</p>
+      <div class="modal-actions">
+        <button onclick="catatMinum(250)" class="btn btn-success">✅ Sudah Minum (250 ml)</button>
+        <button onclick="tutupPopup()" class="btn btn-secondary">Tunda 10 Detik</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
